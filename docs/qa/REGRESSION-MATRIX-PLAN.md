@@ -36,14 +36,22 @@ R1b completed the remaining reachable items:
   the link instead of the gid to Redownload/Delete. The selector now excludes gid rows and
   `tests/torrent-search-actions.cjs` covers it.
 
+R1c closed the remaining reachable items:
+
+- Startup-window cancel now works: the yt-dlp PID is written immediately after start, and signal/
+  timeout exceptions return clean errors instead of 500s.
+- Mid-download PHP-FPM restart recovered cleanly (502, process stopped, rows Error, no stuck
+  active row).
+- Cookies path isolation passed: a valid path is passed as `--cookies`, `/../etc/passwd` is not.
+- Deleted source handled; built-in profile hide/restore/move passed; the 10-hour timeout path was
+  made explicit and clean.
+
 Remaining, explicitly not claimed as passing:
 
-- Nextcloud 36 is unavailable (no release/image), so COMPAT-05 is skipped as instructed.
-- 27-item playlist (PERF-03), timeout (PERF-05), playlist/subtitles both-mode, live/bot/deleted/
-  cookies source cases, mid-download service restart, partial-download salvage, cookies-path
-  isolation, full command-injection fuzzing, and profile hide/reorder were not run.
-- Cancel during the initial "Preparing download…" window is deferred; cancel works once progress
-  starts.
+- Nextcloud 36 is skipped as instructed (no release/image).
+- 27-item playlist (PERF-03), playlist/subtitles both-mode, live source, real bot-check failure,
+  partial-download salvage and exhaustive command-injection fuzzing were not run.
+- The fixed 10-hour timeout limit was documented but not reached in a live run.
 
 Evidence: [`evidence/R1/`](evidence/R1/).
 

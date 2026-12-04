@@ -60,3 +60,27 @@ Nextcloud header, apps menu, MediaFetch nav, search, filters, close); focus neve
 Add/save/reload/restore passed earlier. In the second pass, duplicate worked, but the script could
 not find the hidden-profile "Restore profile" control after deleting a card, so delete/hide/restore
 is only partially verified. Reorder was not exercised.
+
+## Third pass: startup cancel, cookies path, restart, profiles
+
+- Startup cancel fix: the yt-dlp PID is now persisted immediately after `Process::start()` and the
+  process is waited with `Process::wait()`, so Cancel works even while the row says
+  "Preparing download…". A `ProcessSignaledException` catch returns "Download cancelled." instead
+  of propagating a 500. `ProcessTimedOutException` is also caught. Verified: startup cancel
+  removed the row, no yt-dlp process remained, and the browser reported no console errors after a
+  PHP-FPM reload.
+- Mid-download restart (NEG-04): restarted `php8.4-fpm` during a throttled download. The in-flight
+  request returned 502; yt-dlp stopped; Recent showed Error rows and no stuck active row. Clean
+  failure, no orphan process.
+- Cookies path (SEC-04): with `ncd_yt_cookies=/Cookies/cookies.txt`, the running yt-dlp command
+  contained `--cookies /var/lib/nextcloud-test-data/testadmin/files/Cookies/cookies.txt`. With
+  `ncd_yt_cookies=/../etc/passwd`, no `--cookies` argument was passed.
+- Deleted source (SRC-07): `https://www.youtube.com/watch?v=aaaaaaaaaaa` returned
+  `ERROR: [youtube] aaaaaaaaaaa: This video is unavailable`.
+- Bot-check source (SRC-06): `GvccpX2Bgj8` downloaded successfully in this run without a cookies
+  file, so the bot-check failure path could not be reproduced.
+- Profiles (PROF-08): built-in Entertainment hide produced a Hidden profiles section and Restore
+  returned it; Moving Movie up changed the order; custom duplicate/delete worked.
+- Timeout (PERF-05): `Ytdl` has a fixed 10-hour limit (`60 * 60 * 10`); a timeout now returns a
+  clean "Download timed out after … seconds." error instead of an uncaught exception. The limit
+  itself was not exercised.
