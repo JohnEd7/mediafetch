@@ -1,0 +1,23 @@
+# R1 security checks
+
+Environment: CT200 test instance (Nextcloud 35.0.3, MediaFetch 2.1.1), second non-admin user
+`qauser`. HTTPS session login with Origin and request token, requests from the QA LXC.
+
+| Check | Request | Result |
+|---|---|---|
+| Non-admin cannot change admin settings | qauser POST /apps/mediafetch/admin/save | 403 `{"message":"Logged in account must be an admin"}` |
+| Non-admin app access still works | qauser GET /apps/mediafetch/ | 200 |
+| Cross-user file read is refused | qauser POST /ytdl/new source=/Private/secret.txt (admin-only file) | 400 `The selected source file could not be read.` |
+| Null-byte source path is refused | qauser POST /ytdl/new source=/Private/secret.txt%00.png | 400 `Invalid existing-file path.` |
+| Admin profiles are not exposed to another user | qauser POST /profiles/get while admin has `AdminSecretProfile` | response does not contain `AdminSecretProfile`; qauser profile count 0 |
+| Profile label is stored/returned safely | qauser saves label `<img src=x onerror=alert(1)>` | saved; GET returns JSON-encoded text (`onerror=alert(1)\u003E`), no script execution observed |
+| Existing-file path traversal | earlier R1: source=/../etc/passwd | 400 `Invalid existing-file path.` |
+
+Notes:
+
+- The admin aria2 GET endpoint is a GET route; a POST probe returned 405, so it is not counted
+  as a security pass/fail.
+- XSS rendering safety is additionally covered by `tests/index-template.php` (settings data is
+  round-tripped as safe JSON attributes) and Vue text interpolation.
+- Remaining security items not covered in R1: cookies-file path outside the user's home, full
+  command-injection fuzzing and cross-user history enumeration.

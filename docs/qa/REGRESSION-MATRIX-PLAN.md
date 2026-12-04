@@ -1,6 +1,6 @@
 # Plan: finish the MediaFetch 2.1 regression matrix
 
-Status: **Phase 2 implemented; R1 executed; remaining coverage blocked**
+Status: **R1 complete for available infrastructure; NC 36 and rollback open**
 Approved: 2026-12-03 (Pacific)
 Repo: `/home/john/Documents/GitHub/mediafetch`
 Branch: `feature/v2-profiles`
@@ -9,19 +9,31 @@ Current working version: `2.1.1`
 
 ## Execution status (2026-12-03)
 
-Phase 1 baseline and Phase 2 completed:
+Phase 1 baseline and Phase 2 completed and R1 executed:
 
 - `WorkspaceLayout` extracted from the controller; deterministic tests added for both-mode layout,
   cleanup and no-chapter behavior.
 - Existing Nextcloud media now supports Video + audio, including separate Audio/Video layout.
 - New tests wired into CI and the release workflow; CI gained `workflow_dispatch`.
 - Version bumped to 2.1.1 with `docs/releases/2.1.1.md` and a CHANGELOG entry.
-- R1 on CT200 (NC 35.0.3, PHP 8.4.24) passed the automated suite, l10n, torrent actions, frontend
-  build and both-mode functional checks. Evidence: `evidence/R1/`.
+- PHP 8.2–8.5 matrix passed locally and in CI; frontend build, l10n and torrent tests passed.
+- Clean-install smoke passed on Nextcloud 32.0.15, 33.0.11 and 34.0.6; NC 35 full R1 passed.
+- Chromium 159 (desktop/mobile) and Firefox 159 passed with no console errors; profile editor
+  add/save/reload/restore and both-layout controls verified.
+- 2.0.5 -> 2.1.1 upgrade preserved settings and history; signed release archive verified
+  (SHA-512 + detached signature).
+- Both-mode matrix covered chaptered/no-chapter, separate/together, MP3/M4A + MP4/MKV,
+  keep-original; 12-chapter, 2-hour and concurrent runs passed.
 
-Still blocked and not claimed as passing: PHP 8.2/8.3/8.5 runtimes, Nextcloud 32/33/34/36
-instances, GitHub Actions (not pushed), Chromium/Firefox UI, production upgrade/rollback, full
-security/performance/release checks. See the matrix statuses for the per-check result.
+Remaining, explicitly not claimed as passing:
+
+- Nextcloud 36 is unavailable (no release/image), so COMPAT-05 is blocked.
+- Snapshot rollback (UPG-05), 27-item playlist (PERF-03), timeout case (PERF-05), recent-download
+  actions, redownload/playlist/subtitles/non-ASCII both-mode cases and several negative/recovery
+  cases were not run.
+- Uninstall/reinstall was blocked by a bind-mount permission limit in the test harness.
+
+Evidence: [`evidence/R1/`](evidence/R1/).
 
 ## Approvals recorded
 

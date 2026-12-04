@@ -1,0 +1,38 @@
+# R1 CI verification
+
+Because the fork's own Actions workflows were not registered by GitHub, CI was verified by
+pushing the same commit (`HEAD` of `feature/v2-profiles`) to a temporary private mirror
+`JohnEd7/mediafetch-ci-verify` and letting the repository workflows run there.
+
+## MediaFetch CI
+
+- Run: https://github.com/JohnEd7/mediafetch-ci-verify/actions/runs/47272235559
+- Commit: `test: cover both-media layout and existing-file both mode`
+- Result: success
+- Jobs:
+  - Frontend build: success
+  - PHP 8.2 checks: success
+  - PHP 8.3 checks: success
+  - PHP 8.4 checks: success
+  - PHP 8.5 checks: success
+- The workflow runs `composer validate`, composer install, PHP lint, all `tests/*.php`,
+  `node tests/torrent-search-actions.cjs`, `node tests/l10n.cjs` and `npm run build`.
+
+## Build workflow
+
+- Run: https://github.com/JohnEd7/mediafetch-ci-verify/actions/runs/47272235746
+- Result: success (build job success; release job intentionally skipped because the mirror is
+  not `Happyfeet01/mediafetch`)
+- This run executed the production build checks and the new workspace-layout/existing-media
+  tests in the release build block.
+
+## Local equivalent
+
+The same PHP matrix was also run locally with official Docker images on the disposable QA
+container:
+
+- PHP 8.2.36: 54 files linted, all 9 tests passed
+- PHP 8.3.37: 54 files linted, all 9 tests passed
+- PHP 8.4.28: 54 files linted, all 9 tests passed
+- PHP 8.5.13: 54 files linted, all 9 tests passed (test-only `ReflectionMethod::setAccessible`
+  deprecation notices, no failures)

@@ -1,0 +1,48 @@
+# R1 upgrade and signature verification
+
+## 2.0.5 -> 2.1.1 upgrade
+
+Isolated Nextcloud 35.0.3 container (SQLite) on the QA LXC:
+
+- Installed the official signed 2.0.5 release archive:
+  `mediafetch-2.0.5.tar.gz` (sha256
+  `56641d93d3cfe9a50a6aa849ccb600de28b997b817bd8bb71eb3f0f63c1d1b6f`).
+- `sha256sum -c` verified the release checksum: OK.
+- Enabled MediaFetch 2.0.5.
+- Seeded durable state:
+  - user setting `admin / mediafetch / mf_upgrade_marker = preserved`
+  - app config `mediafetch / mf_upgrade_marker = preserved`
+  - one `oc_mediafetch_info` history row (`gid=upgrade-marker`, filename "Upgrade fixture").
+- Replaced the app code with the 2.1.1 working tree and ran `occ upgrade`.
+- Result: `Updated <mediafetch> to 2.1.1`, update successful, maintenance mode off.
+- Verified after upgrade:
+  - `occ app:list` -> mediafetch 2.1.1
+  - user setting -> preserved
+  - app config -> preserved
+  - history row count -> 1
+- Noted SQLite-only schema advisory (`oc_mediafetch_info.type` column comment differs), which
+  is a SQLite metadata limitation; the app data and upgrade completed normally.
+
+## Disable / enable
+
+- `occ app:disable mediafetch` -> disabled 2.1.1
+- `occ app:enable mediafetch` -> enabled 2.1.1
+- Markers and history row remained intact.
+
+## Uninstall / reinstall
+
+- Attempted `occ app:remove mediafetch` in the container. The removal was refused because the
+  bind-mounted custom_apps directory is not writable by the container's www-data user; this is
+  a test-harness mount limitation, not an app defect. UPG-03 is documented as not verified.
+
+## Signed artifact verification
+
+- The release archive contains `appinfo/signature.json` with 420 file hashes, a signature and a
+  certificate.
+- Recomputed SHA-512 for all 420 files in the archive: 0 mismatches.
+- Extracted the certificate from `signature.json`, derived its public key and verified the
+  detached base64 signature over `mediafetch-2.0.5.tar.gz`:
+  `openssl dgst -sha512 -verify` -> **Verified OK**.
+- The release `.sha256` file also verified.
+
+This confirms the signed release artifact is internally consistent and signature-verifiable.

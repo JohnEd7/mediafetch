@@ -1,0 +1,23 @@
+# R1 performance checks
+
+Environment: CT200 test instance (Nextcloud 35.0.3, app 2.1.1), QA LXC client.
+
+Fixtures generated on CT200 with ffmpeg:
+- `chap12.mp4`: 120 s H.264/AAC, 12 chapters (10 s each)
+- `chap12.mkv`: same in Matroska
+- `long2h.mp3`: 7200 s, 8 kHz mono, 32 kbit/s
+- `whole.mp4`: 20 s, no chapters
+
+| Check | Request | Result | Time | Output |
+|---|---|---|---|---|
+| 12-chapter split (existing file, audio) | source=/Perf/chap12.mp4, audio profile, split chapters | PASS | 3 s | 12 MP3 files, one per chapter |
+| 2-hour audio conversion | source=/Perf/long2h.mp3, audio profile | PASS | 9 s | 1 whole MP3 |
+| Two concurrent 12-chapter jobs | two separate sessions, chap12.mp4 to /PerfC1 and /PerfC2 | PASS | both completed | 12 files each, correct paths |
+
+Notes:
+
+- The 2-hour fixture is intentionally low-bitrate/simple; the elapsed time proves long-duration
+  handling but is not a CPU benchmark for dense real media.
+- The 27-item playlist case (PERF-03) was not run: no stable playlist fixture was available and a
+  public YouTube playlist would add external flakiness. It remains not verified.
+- Timeout behaviour for very long conversions (PERF-05) was not exercised.

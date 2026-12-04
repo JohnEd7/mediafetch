@@ -1,0 +1,18 @@
+# R1 Nextcloud compatibility
+
+Method: official Nextcloud Apache images on the disposable QA LXC, SQLite database, app source
+mounted at custom_apps/mediafetch, manual `occ maintenance:install`, then `occ app:enable
+mediafetch`.
+
+| Version | Image | NC version | App enabled | Result |
+|---|---|---|---|---|
+| 32 | nextcloud:32-apache | 32.0.15 | mediafetch 2.1.1 | PASS (install + enable + app path + info.xml) |
+| 33 | nextcloud:33-apache | 33.0.11 | mediafetch 2.1.1 | PASS (install + enable + app path + info.xml) |
+| 34 | nextcloud:34-apache | 34.0.6 | mediafetch 2.1.1 | PASS (install + enable + app path + info.xml) |
+| 35 | CT200 native test instance | 35.0.3 | mediafetch 2.1.1 | PASS (full automated + functional coverage in R1) |
+| 36 | nextcloud:36-apache | - | - | BLOCKED: no 36 image/tag on Docker Hub (HTTP 404); release not available |
+
+The 32/33/34 smoke checks verified: clean install, app enable, app path resolution, app version
+2.1.1 and info.xml parsing. Full end-to-end behaviour was run on 35 only, as planned.
+
+NC 36 remains blocked by the unavailability of a Nextcloud 36 release/image at the time of R1.

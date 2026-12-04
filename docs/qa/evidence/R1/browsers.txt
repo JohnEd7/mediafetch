@@ -1,0 +1,39 @@
+# R1 browser verification
+
+Runner: disposable QA LXC (mf-qa, Debian 13) with Playwright 1.65.2.
+Browsers: Google Chrome for Testing 159.0.8154.6, Firefox 159.0.
+Test instance: http://localhost:8081 forwarded to CT200 (Nextcloud 35.0.3, MediaFetch 2.1.1).
+Login: testadmin through the real Nextcloud login form.
+
+## Smoke results
+
+| Browser | Viewport | Page title | MediaFetch content | Console errors | Result |
+|---|---|---|---|---|---|
+| Chromium | 1280x800 | MediaFetch - Nextcloud | yes (74 controls, 2 nav regions) | none | PASS |
+| Chromium | 360x800 | MediaFetch - Nextcloud | yes (mobile layout) | none | PASS |
+| Firefox | 1280x800 | MediaFetch - Nextcloud | yes (74 controls, 2 nav regions) | none | PASS |
+
+Screenshots: `screenshots/chromium-desktop.png`, `screenshots/chromium-mobile.png`,
+`screenshots/firefox-desktop.png`.
+
+## Profile editor interaction (Chromium, 1280x900)
+
+On `/settings/user/mediafetch`:
+
+- 6 built-in profile cards loaded.
+- Music card opened; Media type switched to Video + audio; "Audio and video storage"
+  appeared; switching to Separate folders revealed Audio subfolder and Video subfolder
+  inputs.
+- Add profile incremented the card count from 6 to 7.
+- Save profiles showed the success message.
+- Reload preserved the custom profile (7 cards).
+- Restore defaults confirmed the dialog, removed the custom profile and returned to 6 cards.
+- No console errors or page errors during the flow.
+
+Screenshot: `screenshots/profiles-desktop.png`.
+
+## Notes
+
+- Nextcloud 35 refuses older Firefox builds; Firefox 159 is within the supported range.
+- The earlier "unsupported browser" page from Playwright's bundled Firefox 132 is not an
+  application defect.
