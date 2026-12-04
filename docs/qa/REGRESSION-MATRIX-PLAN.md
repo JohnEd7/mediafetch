@@ -1,6 +1,6 @@
 # Plan: finish the MediaFetch 2.1 regression matrix
 
-Status: **R1/R1b complete; NC 36 unavailable and a small external set not run**
+Status: **R1/R1b/R1c complete; NC 36 skipped and a small external set not run**
 Approved: 2026-12-03 (Pacific)
 Repo: `/home/john/Documents/GitHub/mediafetch`
 Branch: `feature/v2-profiles`
