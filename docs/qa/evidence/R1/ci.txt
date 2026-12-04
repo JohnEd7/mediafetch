@@ -36,3 +36,12 @@ container:
 - PHP 8.4.28: 54 files linted, all 9 tests passed
 - PHP 8.5.13: 54 files linted, all 9 tests passed (test-only `ReflectionMethod::setAccessible`
   deprecation notices, no failures)
+
+## Second CI run (Recent-action fix)
+
+- Run: https://github.com/JohnEd7/mediafetch-ci-verify/actions/runs/47283793446
+- Commit: `fix: use gid for recent download actions`
+- Result: success
+- Jobs: Frontend build, PHP 8.2, 8.3, 8.4 and 8.5 checks all success.
+- This run includes the extended `tests/torrent-search-actions.cjs` regression for recent rows
+  carrying both `data-link` and `data-gid`.

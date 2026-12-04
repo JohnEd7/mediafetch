@@ -1,6 +1,6 @@
 # Plan: finish the MediaFetch 2.1 regression matrix
 
-Status: **R1 complete for available infrastructure; NC 36 and rollback open**
+Status: **R1/R1b complete; NC 36 unavailable and a small external set not run**
 Approved: 2026-12-03 (Pacific)
 Repo: `/home/john/Documents/GitHub/mediafetch`
 Branch: `feature/v2-profiles`
@@ -25,13 +25,25 @@ Phase 1 baseline and Phase 2 completed and R1 executed:
 - Both-mode matrix covered chaptered/no-chapter, separate/together, MP3/M4A + MP4/MKV,
   keep-original; 12-chapter, 2-hour and concurrent runs passed.
 
+R1b completed the remaining reachable items:
+
+- Recent-download actions (open/redownload/use profile/delete), redownload, non-ASCII long names,
+  running-download cancel, unauth/CSRF, import/workspace failure handling, stale-row hiding and
+  keyboard focus passed.
+- ZFS snapshot rollback restored the 2.0.5 instance, markers and history.
+- Uninstall/reinstall with the app copied inside the container preserved user and app settings.
+- A real Recent-action defect was found and fixed: rows with both `data-link` and `data-gid` sent
+  the link instead of the gid to Redownload/Delete. The selector now excludes gid rows and
+  `tests/torrent-search-actions.cjs` covers it.
+
 Remaining, explicitly not claimed as passing:
 
-- Nextcloud 36 is unavailable (no release/image), so COMPAT-05 is blocked.
-- Snapshot rollback (UPG-05), 27-item playlist (PERF-03), timeout case (PERF-05), recent-download
-  actions, redownload/playlist/subtitles/non-ASCII both-mode cases and several negative/recovery
-  cases were not run.
-- Uninstall/reinstall was blocked by a bind-mount permission limit in the test harness.
+- Nextcloud 36 is unavailable (no release/image), so COMPAT-05 is skipped as instructed.
+- 27-item playlist (PERF-03), timeout (PERF-05), playlist/subtitles both-mode, live/bot/deleted/
+  cookies source cases, mid-download service restart, partial-download salvage, cookies-path
+  isolation, full command-injection fuzzing, and profile hide/reorder were not run.
+- Cancel during the initial "Preparing download…" window is deferred; cancel works once progress
+  starts.
 
 Evidence: [`evidence/R1/`](evidence/R1/).
 
