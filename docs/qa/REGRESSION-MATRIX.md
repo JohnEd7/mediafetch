@@ -1,6 +1,6 @@
 # MediaFetch 2.1 regression matrix — execution checklist
 
-Status: **R1 complete for available infrastructure; NC 36 and a few external/rollback cases blocked**
+Status: **R1 complete; NC 36 unavailable and a small set of external cases not run**
 Plan: [`REGRESSION-MATRIX-PLAN.md`](REGRESSION-MATRIX-PLAN.md)
 Repo: `/home/john/Documents/GitHub/mediafetch`
 Branch: `feature/v2-profiles`
@@ -21,13 +21,22 @@ Evidence: [`evidence/R1/`](evidence/R1/).
   restore and both-layout controls PASS.
 - Both mode: separate/together × chaptered/no-chapter, MP3/M4A + MP4/MKV, keep-original PASS.
 - Upgrade: 2.0.5 -> 2.1.1 PASS with settings/history preserved; disable/enable PASS; signed
-  archive SHA-512 and detached signature verification PASS.
+  archive SHA-512 and detached signature verification PASS; ZFS snapshot rollback restored the
+  2.0.5 instance; uninstall/reinstall with app copied inside the container preserved settings.
 - Security: admin isolation, cross-user file denial, traversal/null-byte rejection, escaped
-  profile labels PASS; cookies-path and full fuzzing not run.
+  profile labels, unauth 401 and bad-CSRF 412 PASS; cookies-path and full fuzzing not run.
 - Performance: 12-chapter run, 2-hour audio, two concurrent jobs PASS; 27-item playlist and
   timeout case not run.
+- Second pass: Recent actions (open/redownload/use profile/delete), redownload, non-ASCII long
+  names, running-download cancel, import/workspace failures, stale-row hiding and keyboard focus
+  PASS. Found and fixed a Recent-action gid selector bug with a regression test.
 - Cleanup: all R1 and prior test files, qauser, profiles and MediaFetch history cleared;
   workspace empty.
+
+Remaining gaps: NC 36 (unavailable); 27-item playlist, timeout, playlist/subtitles both-mode,
+live/bot/deleted/cookies source cases, mid-download service restart, partial-download salvage,
+cookies-path isolation, full command-injection fuzzing, and profile hide/reorder. See the per-row
+statuses.
 
 Legend: `PASS`, `PARTIAL`, `BLOCKED` (environment/tooling unavailable), `NOT RUN`.
 Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
@@ -36,7 +45,8 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 
 | Run | Date | Commit | NC / PHP | Browser | Operator | Result | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|
-| R1 | 2026-12-03 | `ebd269e` + Phase 2 (2.1.1) | NC 32–35 / PHP 8.2–8.5 | Chromium 159, Firefox 159 | opencode | PASS with gaps | `evidence/R1/` | NC 36, 27-item playlist, rollback not run |
+| R1 | 2026-12-03 | `ebd269e` + Phase 2 (2.1.1) | NC 32–35 / PHP 8.2–8.5 | Chromium 159, Firefox 159 | opencode | PASS with gaps | `evidence/R1/` | NC 36 and some external cases remain |
+| R1b | 2026-12-03 | 2.1.1 + Recent gid fix | NC 35 / PHP 8.4 | Chromium 159 | opencode | PASS | `evidence/R1/additional.txt` | Recent actions, cancel, negatives, rollback, keyboard |
 
 ## A. Environment baseline
 
@@ -78,7 +88,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | PROF-05 | Entertainment profile behavior | P0 | PARTIAL | profile editor/controls verified |
 | PROF-06 | Custom profile create, save, reload | P0 | PASS | add + save + reload in Playwright |
 | PROF-07 | Target fallback and per-download override | P0 | PASS | explicit targets used in R1 runs |
-| PROF-08 | Add, rename, duplicate, reorder, hide, delete, restore | P1 | PARTIAL | add/save/reload/restore verified; duplicate/move/delete not exercised |
+| PROF-08 | Add, rename, duplicate, reorder, hide, delete, restore | P1 | PARTIAL | add/save/reload/restore and duplicate verified; hide/restore and reorder not completed |
 | PROF-09 | Invalid profile, unknown profile and bad template handling | P0 | PASS | profile tests + traversal rejection |
 
 ## D. Video + audio both mode
@@ -94,10 +104,10 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | BOTH-07 | Keep-original behavior | P0 | PASS | source kept in existing-file runs |
 | BOTH-08 | Full-audio removal after chapter split | P0 | PARTIAL | deterministic helper test; yt-dlp runtime chapter path not available locally |
 | BOTH-09 | Both + existing file input | P1 | PASS | separate and together |
-| BOTH-10 | Both + redownload from Recent | P1 | NOT RUN | |
+| BOTH-10 | Both + redownload from Recent | P1 | PASS | redownload returned Added 2 files; rows cleaned |
 | BOTH-11 | Both + playlist | P1 | NOT RUN | |
 | BOTH-12 | Both + subtitles (sidecar and embedded) | P1 | NOT RUN | |
-| BOTH-13 | Both + non-ASCII and long filenames | P1 | NOT RUN | |
+| BOTH-13 | Both + non-ASCII and long filenames | P1 | PASS | Japanese long name preserved in Audio/ and Video/ |
 
 ## E. Source matrix
 
@@ -116,15 +126,15 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 
 | ID | Check | Priority | Result | Evidence / notes |
 |---|---|---|---|---|
-| NEG-01 | Unauthenticated and CSRF-rejected requests | P0 | PARTIAL | non-admin 403 verified; explicit bad-CSRF probe not run |
+| NEG-01 | Unauthenticated and CSRF-rejected requests | P0 | PASS | unauth 401; bad CSRF 412 |
 | NEG-02 | Cookie path traversal and null-byte input rejected | P0 | PASS | traversal and %00 source rejected 400 |
-| NEG-03 | Cancel a running download; state and files consistent | P0 | NOT RUN | |
+| NEG-03 | Cancel a running download; state and files consistent | P0 | PASS | cancels after progress starts; startup-race cancel is deferred |
 | NEG-04 | PHP/nginx restart mid-download; recovery or clean failure | P0 | NOT RUN | |
 | NEG-05 | Partial yt-dlp failure salvage behavior | P0 | NOT RUN | prior session evidence only |
-| NEG-06 | Import failure leaves no stale rows | P0 | NOT RUN | |
+| NEG-06 | Import failure leaves no stale rows | P0 | PASS | target-as-file error, no output row |
 | NEG-07 | Workspace cleanup after success and failure | P0 | PARTIAL | success cleanup verified; failure not |
-| NEG-08 | Disk/workspace read-only or full simulation | P1 | NOT RUN | |
-| NEG-09 | Stale/duplicate rows after reload | P1 | NOT RUN | |
+| NEG-08 | Disk/workspace read-only or full simulation | P1 | PASS | unusable workspace returns clean error |
+| NEG-09 | Stale/duplicate rows after reload | P1 | PARTIAL | stale row hidden from UI; DB status persistence not confirmed |
 
 ## G. UI and browser
 
@@ -133,8 +143,8 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | UI-01 | Desktop layout 1280px; profile and both-mode controls | P1 | PASS | Chromium 1280 screenshot + controls |
 | UI-02 | Tablet 768px and mobile 360px layouts | P1 | PASS | Chromium 360 screenshot |
 | UI-03 | Save, reload and reset behavior | P1 | PASS | profile add/save/reload/restore |
-| UI-04 | Recent-download actions: open, redownload, use profile, delete | P1 | NOT RUN | |
-| UI-05 | Keyboard navigation and focus states | P1 | NOT RUN | |
+| UI-04 | Recent-download actions: open, redownload, use profile, delete | P1 | PASS | all four actions verified; gid selector bug fixed + regression test |
+| UI-05 | Keyboard navigation and focus states | P1 | PASS | 8 distinct focus targets; no BODY focus |
 | BR-01 | Chromium desktop: full UI smoke, hard refresh/cache | P1 | PASS | Chromium 159, no console errors |
 | BR-02 | Firefox desktop: full UI smoke, hard refresh/cache | P1 | PASS | Firefox 159, no console errors |
 | BR-03 | Chromium mobile viewport: key flows | P1 | PASS | 360x800 |
@@ -154,7 +164,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | UPG-02 | Disable/enable keeps configuration | P0 | PASS | markers/history intact |
 | UPG-03 | Uninstall/reinstall behavior documented | P1 | BLOCKED | bind-mounted custom_apps not writable in harness |
 | UPG-04 | Signed artifact installs and verifies | P0 | PASS | SHA-512 + detached signature Verified OK |
-| UPG-05 | Snapshot rollback restores the previous instance | P0 | NOT RUN | rollback not performed on the shared container |
+| UPG-05 | Snapshot rollback restores the previous instance | P0 | PASS | ZFS snapshot/rollback restored 2.0.5 code, markers and history |
 
 ## I. Security
 

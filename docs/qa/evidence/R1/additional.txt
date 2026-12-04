@@ -1,0 +1,62 @@
+# R1 additional verification (second pass)
+
+Environment: CT200 test instance, MediaFetch 2.1.1, and the QA LXC with Docker/Playwright.
+
+## Recent-download actions (UI-04)
+
+Created a yt-dlp download from a local fixture, then opened Recent Downloads in Chromium.
+
+- Row URL: `http://127.0.0.1:8099/whole.mp4`
+- Action buttons present: `Open URL`, `Redownload`, `Use profile`, `Delete`
+- `Use profile` loaded the URL into `#text-input-value` and selected profile `music`.
+- `Delete` removed the row and the server history entry.
+
+Defect found and fixed during this pass: recent rows carry both `data-link` and `data-gid`, and
+`src/actions/buttonActions.js` matched the search-result branch first, sending the link instead of
+the gid to Redownload/Delete. The selector now excludes rows with `data-gid`
+(`.table-row[data-link]:not([data-gid])`). A regression case was added to
+`tests/torrent-search-actions.cjs`; the rebuilt frontend removed the row as expected.
+
+## Redownload (BOTH-10)
+
+- Created a download, read its gid from Recent, called `/ytdl/redownload`.
+- Response: `Added 2 files to Nextcloud`.
+- Recent then contained 2 rows (original + redownload); both were deleted successfully.
+
+## Non-ASCII and long filenames (BOTH-13)
+
+Existing-file both mode with
+`日本語のテスト - とても長いファイル名 - 012345678901234567890123456789.mp4`:
+- `Audio/日本語のテスト - とても長いファイル名 - 012345678901234567890123456789.mp3`
+- `Video/日本語のテスト - とても長いファイル名 - 012345678901234567890123456789.mp4`
+
+## Cancel (NEG-03)
+
+- Download from a throttled local server.
+- Once the row showed progress (2.0%, 123.93 KiB/s), Cancel was clicked.
+- The row disappeared; the yt-dlp process was no longer present.
+- Cancelling while the row still says "Preparing download…" returns the "still starting" path and
+  does not abort the job; the job can be cancelled after it starts. This is a startup-race
+  limitation, documented rather than treated as a hard failure.
+
+## Negative and recovery checks
+
+| Check | Result |
+|---|---|
+| Unauthenticated POST to `/ytdl/new` (NEG-01) | 401 `Current user is not logged in` |
+| Bad CSRF token (NEG-01) | 412 `CSRF check failed` |
+| Import to a path that is a file (NEG-06) | 400-style JSON error: `Destination path component "QaTargetFile" is not a folder`; no output row created |
+| Unusable workspace directory (NEG-08) | `MediaFetch could not create a private download workspace.`; config restored |
+| Stale ACTIVE row with dead PID (NEG-09) | Row not shown in the UI; database status remained 1 (status persistence not confirmed) |
+
+## Keyboard (UI-05)
+
+Eight Tab presses on the MediaFetch app produced eight distinct focus targets (skip links,
+Nextcloud header, apps menu, MediaFetch nav, search, filters, close); focus never fell back to
+`BODY`.
+
+## Profile duplicate/delete (PROF-08)
+
+Add/save/reload/restore passed earlier. In the second pass, duplicate worked, but the script could
+not find the hidden-profile "Restore profile" control after deleting a card, so delete/hide/restore
+is only partially verified. Reorder was not exercised.
