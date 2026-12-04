@@ -1,0 +1,37 @@
+# R1 functional checks - Video + audio both mode
+
+Environment: CT200 test instance, Nextcloud 35.0.3, PHP 8.4.24, app 2.1.1, 2026-12-03.
+Method: authenticated HTTP session against http://localhost:8081 (resolved to 10.10.10.20),
+MediaFetch endpoint POST /apps/mediafetch/ytdl/new, then inspected the Nextcloud data tree.
+
+Fixtures:
+- source-chaptered.mp4: 20 s H.264/AAC, 2 chapters (Intro, Second)
+- source-nochapter.mkv: same content with metadata/chapters removed by ffmpeg
+- source-whole.mp4: fresh 20 s clip with no chapters
+- yt-dlp path: local HTTP fixture served at 127.0.0.1:8099/chaptered.mp4
+
+## Results
+
+| Check | Request | Result | Files |
+|---|---|---|---|
+| Both + separate + chapters (existing file) | source=/QaRegression/source-chaptered.mp4, profile music (both/separate) | PASS - HTTP 200, "Added 3 files" | Audio/source-chaptered/001 - Intro.mp3, Audio/source-chaptered/002 - Second.mp3, Video/source-chaptered.mp4 |
+| Both + together + chapters (existing file) | profile music (both/together) | PASS - HTTP 200, "Added 3 files" | source-chaptered.mp4, source-chaptered/001 - Intro.mp3, source-chaptered/002 - Second.mp3 |
+| Both + separate + no chapters (existing file) | source=/QaRegression/source-whole.mp4, both/separate | PASS - HTTP 200, "Added 2 files" | Audio/source-whole.mp3, Video/source-whole.mp4 |
+| Both + separate + no chapters (yt-dlp) | url=http://127.0.0.1:8099/chaptered.mp4, both/separate | PASS - HTTP 200, "Added 2 files" | Audio/chaptered.mp3, Video/chaptered.mp4 |
+| Negative: traversal source path | source=/../etc/passwd | PASS - HTTP 400 "Invalid existing-file path." | none |
+
+Notes:
+- Both + separate moved only audio to Audio/ and video/subtitles to Video/; the configured
+  audio/video subfolder names were honored.
+- Both + together left the video at the target root and the chapter audio in the per-video
+  subfolder, matching the yt-dlp layout behavior.
+- The no-chapter existing-file case produced one full audio plus the full video, with no chapter
+  splitting and no extra audio copy.
+- The local direct-file yt-dlp fixture exercised the download/import path but the generic extractor
+  does not expose chapters, so it covers the no-chapter both-mode path only.
+
+## Cleanup
+
+After evidence capture, R1 removes the QaRegression/QaRegressionOut/QaTogether/QaBothNoChapter/
+QaWhole/QaYtdlBoth test folders and the testadmin profile override, and clears the testadmin
+MediaFetch history rows. Pre-existing unrelated test leftovers are not part of R1.

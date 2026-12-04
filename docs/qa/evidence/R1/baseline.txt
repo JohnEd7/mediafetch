@@ -1,0 +1,38 @@
+# R1 baseline environment
+
+Date: 2026-12-03 (Pacific) / 2026-12-04 UTC
+Repo: /home/john/Documents/GitHub/mediafetch
+Branch: feature/v2-profiles
+Baseline commit: ebd269e (feat: add video + audio download profiles)
+Working tree: Phase 2 changes applied, app version 2.1.1
+
+## Test instance
+
+- Host path: CT200 (`nextcloud`) on Samsung, Debian GNU/Linux 13 (trixie)
+- Nextcloud: 35.0.3.2 (versionstring 35.0.3)
+- PHP: 8.4.24 (NTS), CLI
+- yt-dlp: 2026.11.23
+- ffmpeg: 7.1.5-0+deb13u1
+- aria2: 1.37.0
+- Test app path: /var/www/nextcloud-test/custom_apps/mediafetch
+- Database: nextcloud_test (MariaDB)
+- Data: /var/lib/nextcloud-test-data
+- Workspace: /var/lib/nextcloud-test-work
+- Test admin: testadmin (password reset for this run; not recorded here)
+- Snapshot available: rpool/data/subvol-200-disk-0@pre-nextcloud-test-20261130 (2026-11-30 23:04)
+
+## Local runner
+
+- Host: kubuntu26, 10.10.10.102, Tailscale 100.78.236.56
+- Node: v22.23.2, npm: 10.9.8
+- PHP: not installed locally
+- Docker: not installed; composer: not installed locally
+
+## Notes
+
+- App source deployed to the test instance already matched commit ebd269e before this run
+  (sha256 of appinfo/info.xml, YtdlController.php, DownloadProfiles.php, MediaImporter.php).
+- The test instance was upgraded from app 2.1.0 to 2.1.1 with `occ upgrade` after the Phase 2
+  changes were copied in. Upgrade completed successfully.
+- Prior test leftovers existed before this run (Education, Language Both, TestMedia, Torrents and
+  root-level MP3 files); R1 cleaned its own Qa* data after evidence capture.

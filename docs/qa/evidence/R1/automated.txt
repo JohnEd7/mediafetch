@@ -1,0 +1,55 @@
+# R1 automated checks
+
+Runner: CT200 test instance (PHP 8.4.24) and local kubuntu26 (Node 22), 2026-12-03.
+
+## PHP syntax
+
+Command (inside CT200, source copy of the working tree):
+`find appinfo lib templates -type f -name '*.php' -print0 | xargs -0 -n1 php -l`
+
+Result: PASS - 54 files, 0 syntax errors.
+
+## PHP tests (CT200, PHP 8.4.24)
+
+All tests below passed:
+
+- tests/downloader-ip.php
+- tests/yt-dlp-presets.php
+- tests/chapter-splitting.php
+- tests/url-normalizer.php
+- tests/download-profiles.php
+- tests/search-providers.php
+- tests/index-template.php
+- tests/workspace-layout.php (new)
+- tests/existing-media.php (new)
+
+Output summary: "IP probe passed: success/rejected/download-error/missing-file/invalid",
+"yt-dlp per-download presets and missing argument regressions passed.",
+"yt-dlp chapter splitting output regressions passed.",
+"YouTube radio URL normalization passed.",
+"yt-dlp download profiles passed.",
+"Academic Torrents AppDataFactory and Internet Archive request regressions passed.",
+"MediaFetch settings-data JSON attributes round-trip safely.",
+"Workspace layout regressions passed.",
+"Existing media planning regressions passed."
+
+## App package checks (CT200)
+
+- `simplexml_load_file(appinfo/info.xml)`: PASS, id=mediafetch, version=2.1.1
+- `composer validate --no-check-publish`: BLOCKED - composer is not installed on the test runner.
+  GitHub Actions installs composer v2 and runs this step.
+
+## Frontend (kubuntu26, Node 22)
+
+- `node tests/l10n.cjs`: PASS - 294 German strings, English source fallback.
+- `node tests/torrent-search-actions.cjs`: PASS - nested click, magnet submission, clipboard,
+  success and failure.
+- `npm run build`: PASS - webpack 5.113.0, 3 warnings (entrypoint size / runtime chunk only).
+  Build artifacts written to js/ and css/ (gitignored).
+
+## Not run
+
+- PHP 8.2, 8.3, 8.5 runtime matrix: BLOCKED - only PHP 8.4 is available locally and on CT200;
+  no Docker/composer on the local runner. CI matrix covers these versions once the branch is
+  pushed.
+- GitHub Actions CI: BLOCKED - not pushed (no PR/push authorized in this phase).
