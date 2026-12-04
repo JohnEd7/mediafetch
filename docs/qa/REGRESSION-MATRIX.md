@@ -15,8 +15,8 @@ Evidence: [`evidence/R1/`](evidence/R1/).
 
 - Automated: PHP 8.2–8.5 matrix PASS (CI and local Docker); composer/lint/tests/l10n/torrent/
   build PASS.
-- Compatibility: clean install smoke on NC 32/33/34 PASS; NC 35 full R1 PASS; NC 36 BLOCKED
-  (no release/image).
+- Compatibility: clean install smoke on NC 32/33/34 PASS; NC 35 full R1 PASS; NC 36 skipped on
+  user instruction (no 36 release/image available).
 - Browser: Chromium desktop/mobile and Firefox desktop PASS; profile editor add/save/reload/
   restore and both-layout controls PASS.
 - Both mode: separate/together × chaptered/no-chapter, MP3/M4A + MP4/MKV, keep-original PASS.
@@ -38,7 +38,8 @@ live/bot/deleted/cookies source cases, mid-download service restart, partial-dow
 cookies-path isolation, full command-injection fuzzing, and profile hide/reorder. See the per-row
 statuses.
 
-Legend: `PASS`, `PARTIAL`, `BLOCKED` (environment/tooling unavailable), `NOT RUN`.
+Legend: `PASS`, `PARTIAL`, `BLOCKED` (environment/tooling unavailable), `SKIPPED` (user
+instruction), `NOT RUN`.
 Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 
 ## Execution log
@@ -158,11 +159,11 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | COMPAT-02 | Clean install + enable on NC 33, install smoke | P0 | PASS | NC 33.0.11, app 2.1.1 |
 | COMPAT-03 | Clean install + enable on NC 34, install smoke | P0 | PASS | NC 34.0.6, app 2.1.1 |
 | COMPAT-04 | Full E2E on NC 35 | P0 | PASS | CT200 R1 automated + functional |
-| COMPAT-05 | Full E2E on NC 36 | P0 | BLOCKED | no Nextcloud 36 release/image (Docker tag 404) |
+| COMPAT-05 | Full E2E on NC 36 | P0 | SKIPPED | user instructed to skip NC 36; no 36 release/image available |
 | COMPAT-06 | NC 35 instance with PHP 8.4 verified | P0 | PASS | CT200 |
 | UPG-01 | Upgrade 2.0.5 → 2.1.0 preserves settings, profiles and history | P0 | PASS | 2.0.5 -> 2.1.1, markers + history preserved |
 | UPG-02 | Disable/enable keeps configuration | P0 | PASS | markers/history intact |
-| UPG-03 | Uninstall/reinstall behavior documented | P1 | BLOCKED | bind-mounted custom_apps not writable in harness |
+| UPG-03 | Uninstall/reinstall behavior documented | P1 | PASS | app copied inside container; remove/reinstall preserved user/app settings and history |
 | UPG-04 | Signed artifact installs and verifies | P0 | PASS | SHA-512 + detached signature Verified OK |
 | UPG-05 | Snapshot rollback restores the previous instance | P0 | PASS | ZFS snapshot/rollback restored 2.0.5 code, markers and history |
 
