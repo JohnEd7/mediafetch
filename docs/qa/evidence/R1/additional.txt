@@ -138,3 +138,19 @@ is only partially verified. Reorder was not exercised.
   subtitles `embed`. The profile test includes migration coverage.
 - Download page: the duplicate bottom "Open profile settings" button was removed; the built
   `app.js` no longer contains that string and still contains "Configure profiles".
+
+## Exhaustive profile fuzz
+
+`tests/fuzz-profiles.php` was added and passed on CT200 (PHP 8.4):
+
+- 4,384 deterministic cases: every string of length 1-3 from `; & | $ ` " ' \ newline % . /`,
+  applied to output/chapter templates, all subfolders, metadata fields and targets.
+- 2,500 deterministic-seeded random cases of length 0-120 over a wider alphabet including NUL,
+  control characters, Unicode, quotes, globs, option-like `--` values and path characters, across
+  every editable profile field.
+- Assertions: rejected templates fall back; accepted templates keep `%(ext)s` and contain no path
+  separators/NUL; subfolders never retain separators/traversal/NUL; metadata changes are limited
+  to trimming and never contain NUL; targets never contain a `.`/`..` segment, backslash or NUL;
+  accepted metadata/output values remain a single yt-dlp argv element; and no marker file is
+  created by any payload.
+- Runtime: ~0.24 s. Added to `ci.yml` and `release.yml`.

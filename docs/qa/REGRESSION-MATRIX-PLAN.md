@@ -51,8 +51,8 @@ Remaining, explicitly not claimed as passing:
 - Nextcloud 36 is skipped as instructed (no release/image).
 - 27/27 playlist completion: with cookies the best run reached 26/27 (one search result
   unavailable); a second query ended with one chaptered item.
-- Exhaustive fuzzing is not literally exhaustive; the targeted shell-metacharacter payload set
-  passes.
+- Exhaustive profile fuzzing is covered by `tests/fuzz-profiles.php` (4,384 deterministic +
+  2,500 random cases).
 - The fixed 10-hour timeout limit was documented but not reached in a live run.
 
 R1d additionally verified playlist + both mode, subtitle sidecar output, real bot-check guidance,

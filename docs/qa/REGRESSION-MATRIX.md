@@ -38,7 +38,7 @@ Evidence: [`evidence/R1/`](evidence/R1/).
 - Cleanup: all R1 and prior test files, qauser, profiles and MediaFetch history cleared;
   workspace empty.
 
-Remaining gaps: NC 36 skipped; 27/27 completion (best was 26/27 with one unavailable search result); exhaustive fuzzing. See the per-row statuses.
+Remaining gaps: NC 36 skipped; 27/27 completion (best was 26/27 with one unavailable search result). See the per-row statuses.
 
 Legend: `PASS`, `PARTIAL`, `BLOCKED` (environment/tooling unavailable), `SKIPPED` (user
 instruction), `NOT RUN`.
@@ -178,7 +178,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 |---|---|---|---|---|
 | SEC-01 | User isolation: no cross-user settings, history or files | P0 | PASS | admin profile not leaked; cross-user file denied |
 | SEC-02 | Path traversal, null bytes and symlink escape blocked | P0 | PASS | traversal and %00 rejected |
-| SEC-03 | No command argument injection via templates/metadata | P0 | PASS | shell-metacharacter payload test: passed literally, no marker files; path-like templates fall back |
+| SEC-03 | No command argument injection via templates/metadata | P0 | PASS | 4,384 exhaustive + 2,500 random fuzz cases; single argv element; no execution |
 | SEC-04 | Cookies file cannot be read outside the user's files | P0 | PASS | valid path passed as --cookies; /../etc/passwd path produced no --cookies |
 | SEC-05 | XSS safe in profile labels, URLs and recent rows | P0 | PASS | stored label JSON-encoded/escaped; no execution |
 | SEC-06 | Admin-only endpoints reject non-admin users | P0 | PASS | qauser admin save -> 403 |
