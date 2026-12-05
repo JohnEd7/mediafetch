@@ -154,3 +154,35 @@ is only partially verified. Reorder was not exercised.
   accepted metadata/output values remain a single yt-dlp argv element; and no marker file is
   created by any payload.
 - Runtime: ~0.24 s. Added to `ci.yml` and `release.yml`.
+
+## Final review round
+
+Second review pass over our own additions (not pre-existing code):
+
+- `WorkspaceLayout`: media/subtitle extension lists centralized into class constants.
+- `ExistingMedia`: dead `$outputs`/`$created` removed, tighter return type, and one shared
+  `resolveAudioFormat()` instead of two whitelists.
+- `Ytdl`: redundant `setPid()` call removed; a signaled process now also marks the row Error.
+- `Helper`: the dead `setPid()`/`$pid` pair removed (it would have become a dynamic property).
+- `DownloadProfiles`: `save()` now folds submitted profiles through the same migration as reads,
+  so a stale client posting `language_video`/`language_audio` can no longer recreate them as
+  custom profiles; legacy default labels are dropped from the merged profile wherever they
+  appear; audio-only profiles downgrade embedded subtitles to sidecars.
+- Tests: the duplicated injection block was dropped from `tests/download-profiles.php`
+  (`tests/fuzz-profiles.php` supersedes it) and a migration-label case was added.
+- Docs: README/l10n/release notes/matrix updated for the five-profile set and the retained
+  user artifacts.
+
+Verified: 54 PHP files lint, all 11 PHP tests pass (fuzz 4,384 + 2,500), l10n 293 strings,
+torrent-actions pass, webpack build pass. CI run 47568532798 green (Frontend + PHP 8.2-8.5),
+release build 47568532750 green.
+
+### Environment incident found during the review
+
+The Samsung host rebooted at 18:57 UTC and CT200's nginx (which binds the fixed address
+`10.10.10.20:8081` for the test vhost) failed to start because the address was not yet
+assigned; nginx also serves production on port 80, so production was unreachable for about two
+hours. nginx was restarted and a systemd drop-in
+(`/etc/systemd/system/nginx.service.d/10-network-order.conf`) now orders it after
+network-online/networking and restarts it on failure. Production and test instance both answer
+again, and MediaFetch production remains 2.0.5.
