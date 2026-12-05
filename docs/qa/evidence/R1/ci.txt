@@ -67,3 +67,11 @@ container:
 - Commit: `feat: merge language profiles and simplify profile settings`
 - Result: CI success (Frontend + PHP 8.2–8.5); release build success, release job skipped on the
   mirror as expected.
+
+## Sixth CI run (exhaustive profile fuzz)
+
+- CI run: https://github.com/JohnEd7/mediafetch-ci-verify/actions/runs/47565258442
+- Build run: https://github.com/JohnEd7/mediafetch-ci-verify/actions/runs/47565258447
+- Commit: `test: add exhaustive profile fuzz coverage`
+- Result: CI success (Frontend + PHP 8.2–8.5, including `tests/fuzz-profiles.php`); release build
+  success, release job skipped on the mirror as expected.
