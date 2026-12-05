@@ -110,3 +110,31 @@ is only partially verified. Reorder was not exercised.
   payloads (`;`, `$()`, backticks, `|`, `&&`) and path-like templates. Metacharacter templates
   are passed literally as one yt-dlp argument and created no marker files; path-like templates
   fall back to the default. Test passed on the CT200 app copy.
+
+## Fifth pass: cookies, real 2h download, language merge, UI cleanup
+
+- Cookies: `/cookies.txt` (testadmin Nextcloud file) was set in personal settings. A new yt-dlp
+  command contained `--cookies /var/lib/nextcloud-test-data/testadmin/files/cookies.txt`.
+- 2-hour real download: `KG9-1kCxIKU` completed with 24 imported files under `/Education`:
+  22 chapter MP3s in `Audio/<title>/`, the full 2.78 GB MP4 and the `.en.vtt` sidecar in
+  `Video/`. The pre-fix row remained Error (status 5) because the salvaged job had a non-zero
+  yt-dlp exit. The code was fixed so forced-complete salvage also completes the placeholder row;
+  a no-cookie 27-item retry then imported 3 salvaged files and its row was status 3 (Complete)
+  with the bot-check warning.
+- 27-item playlist with cookies: `ytsearch27:30 second video` completed 26 of 27 items
+  (26 MP3s, row Complete) because one search result was unavailable. A second query
+  (`30 second animation`) ended with chapter-split output from one item; full 27/27 is still not
+  proven.
+- Live: `https://www.youtube.com/@LofiGirl/live` started as a live download; cancel returned
+  "Download cancelled." and stopped it. The earlier `jfKfPfyJRdk` URL returned a clean
+  "live stream recording is not available" error.
+- Embedded subtitles: a language/video profile with `video_format=mkv` on `MMmOLN5zBLY`
+  produced an MKV with streams video (av1), audio (opus) and subtitle (webvtt), plus the `.vtt`
+  sidecar.
+- Language profiles: `language_video` + `language_audio` are now one `language` profile with the
+  same selectable media type as the other profiles. Legacy stored overrides migrate in
+  `DownloadProfiles::migrateStored()`; the old default labels are dropped. API returned
+  `music, movie, education, language, entertainment` with label `Language`, media `video`,
+  subtitles `embed`. The profile test includes migration coverage.
+- Download page: the duplicate bottom "Open profile settings" button was removed; the built
+  `app.js` no longer contains that string and still contains "Configure profiles".

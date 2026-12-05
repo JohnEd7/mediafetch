@@ -34,10 +34,11 @@ Evidence: [`evidence/R1/`](evidence/R1/).
   PHP-FPM restart recovered cleanly, cookies path isolation PASS, deleted source handled, built-in
   profile hide/restore/reorder PASS, and the fixed 10-hour timeout now fails cleanly.
 - Fourth pass: playlist + both mode produced audio+video per item; subtitle sidecar produced (embedded subtitle stream absent); a real YouTube bot check was caught with friendly guidance and 4/27 completed playlist files were salvaged; injection payload tests passed.
+- Fifth pass: cookies applied via `--cookies`; a real 2-hour video completed with 22 chapter MP3s + 2.78 GB MP4 + `.vtt`; a 27-item run reached 26/27 with cookies; live streams start/cancel cleanly; MKV embedded subtitles verified; Language profiles merged and duplicate download-page settings button removed. Fixed salvage rows being marked Error.
 - Cleanup: all R1 and prior test files, qauser, profiles and MediaFetch history cleared;
   workspace empty.
 
-Remaining gaps: NC 36 skipped; full 27-item completion (bot check stopped at 4/27), embedded subtitle stream, live source, authenticated cookies flow and exhaustive fuzzing remain. See the per-row statuses.
+Remaining gaps: NC 36 skipped; 27/27 completion (best was 26/27 with one unavailable search result); exhaustive fuzzing. See the per-row statuses.
 
 Legend: `PASS`, `PARTIAL`, `BLOCKED` (environment/tooling unavailable), `SKIPPED` (user
 instruction), `NOT RUN`.
@@ -51,6 +52,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | R1b | 2026-12-03 | 2.1.1 + Recent gid fix | NC 35 / PHP 8.4 | Chromium 159 | opencode | PASS | `evidence/R1/additional.txt` | Recent actions, cancel, negatives, rollback, keyboard |
 | R1c | 2026-12-03 | 2.1.1 + cancel/timeout fix | NC 35 / PHP 8.4 | Chromium 159 | opencode | PASS | `evidence/R1/additional.txt` | startup cancel, restart, cookies path, profiles |
 | R1d | 2026-12-03 | 2.1.1 + injection test | NC 35 / PHP 8.4 | HTTP | opencode | PARTIAL | `evidence/R1/additional.txt` | playlist/subs/bot-check/salvage; 27-item blocked by bot check |
+| R1e | 2026-12-04 | 2.1.1 + language merge | NC 35 / PHP 8.4 | HTTP/static | opencode | PASS with gaps | `evidence/R1/additional.txt` | cookies, 2h download, 26/27, live, MKV subs, language merge, UI cleanup |
 
 ## A. Environment baseline
 
@@ -88,7 +90,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | PROF-01 | Music profile produces expected audio/folder | P0 | PASS | R1 audio runs + prior session evidence |
 | PROF-02 | Movie profile produces expected video/folder | P0 | PARTIAL | profile editor/controls verified; full yt-dlp run prior session only |
 | PROF-03 | Education profile behavior | P0 | PARTIAL | profile editor/controls verified; full yt-dlp run prior session only |
-| PROF-04 | Language video and Language audio profiles | P0 | PARTIAL | profile editor/controls verified |
+| PROF-04 | Language profile (merged video/audio) | P0 | PASS | one Language profile, media selectable, legacy migration; API label Language |
 | PROF-05 | Entertainment profile behavior | P0 | PARTIAL | profile editor/controls verified |
 | PROF-06 | Custom profile create, save, reload | P0 | PASS | add + save + reload in Playwright |
 | PROF-07 | Target fallback and per-download override | P0 | PASS | explicit targets used in R1 runs |
@@ -110,7 +112,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | BOTH-09 | Both + existing file input | P1 | PASS | separate and together |
 | BOTH-10 | Both + redownload from Recent | P1 | PASS | redownload returned Added 2 files; rows cleaned |
 | BOTH-11 | Both + playlist | P1 | PASS | 2-item ytsearch playlist produced audio+video per item (4 files, 14 s) |
-| BOTH-12 | Both + subtitles (sidecar and embedded) | P1 | PARTIAL | .en.vtt sidecar + audio + video produced; MP4 had no embedded subtitle stream |
+| BOTH-12 | Both + subtitles (sidecar and embedded) | P1 | PASS | sidecar .vtt; MKV contained a webvtt subtitle stream |
 | BOTH-13 | Both + non-ASCII and long filenames | P1 | PASS | Japanese long name preserved in Audio/ and Video/ |
 
 ## E. Source matrix
@@ -122,9 +124,9 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | SRC-03 | Playlist | P0 | NOT RUN | no stable playlist fixture |
 | SRC-04 | YouTube Shorts | P1 | NOT RUN | |
 | SRC-05 | Mixed/generated radio playlist URL normalization | P0 | PASS | `tests/url-normalizer.php` |
-| SRC-06 | Live/bot/age-restricted source fails cleanly with guidance | P1 | PASS | real YouTube bot check returned the friendly cookies guidance |
+| SRC-06 | Live/bot/age-restricted source fails cleanly with guidance | P1 | PASS | bot check guidance; unavailable live error; real live starts and cancels cleanly |
 | SRC-07 | Deleted/private/region-blocked source | P1 | PASS | invalid ID returned clean "video unavailable" error |
-| SRC-08 | Cookies-file flow for bot-checked source | P1 | PARTIAL | valid/invalid cookies path verified; authenticated bot-check run not possible without real cookies |
+| SRC-08 | Cookies-file flow for bot-checked source | P1 | PASS | cookies applied as --cookies; 26/27 playlist items downloaded with them |
 
 ## F. Negative, failure and recovery
 
@@ -134,7 +136,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | NEG-02 | Cookie path traversal and null-byte input rejected | P0 | PASS | traversal and %00 source rejected 400 |
 | NEG-03 | Cancel a running download; state and files consistent | P0 | PASS | cancel works during startup and while running; PID stored early; no 500 after fix |
 | NEG-04 | PHP/nginx restart mid-download; recovery or clean failure | P0 | PASS | restart produced 502, yt-dlp stopped, rows became Error; no stuck active row |
-| NEG-05 | Partial yt-dlp failure salvage behavior | P0 | PASS | 27-item run salvaged 4 completed files with a bot-check warning |
+| NEG-05 | Partial yt-dlp failure salvage behavior | P0 | PASS | salvaged files imported; placeholder row now Complete after the fix |
 | NEG-06 | Import failure leaves no stale rows | P0 | PASS | target-as-file error, no output row |
 | NEG-07 | Workspace cleanup after success and failure | P0 | PARTIAL | success cleanup verified; failure not |
 | NEG-08 | Disk/workspace read-only or full simulation | P1 | PASS | unusable workspace returns clean error |
@@ -185,9 +187,9 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 
 | ID | Check | Priority | Result | Evidence / notes |
 |---|---|---|---|---|
-| PERF-01 | One long 2-hour audio conversion completes | P1 | PASS | 2 h fixture, 9 s |
+| PERF-01 | One long 2-hour audio conversion completes | P1 | PASS | real 2 h video: 22 chapter MP3s + 2.78 GB MP4 + .vtt (24 files) |
 | PERF-02 | 12-chapter run completes with correct count/names | P1 | PASS | 12 MP3, 3 s, names 001-Part 1…012 |
-| PERF-03 | 27-item playlist completes | P1 | PARTIAL | 4 of 27 completed before YouTube bot check; completed files salvaged |
+| PERF-03 | 27-item playlist completes | P1 | PARTIAL | 26/27 with cookies; one search result unavailable; row Complete |
 | PERF-04 | Two concurrent downloads behave correctly | P1 | PASS | two sessions, both 12 files |
 | PERF-05 | Timeout behavior on very long conversion documented | P1 | PASS | fixed 10 h limit; ProcessTimedOutException now returns a clean error |
 | REL-01 | Build archive + checksum produced | P0 | PASS | CI build job; 2.0.5 archive checksum verified |
