@@ -1,6 +1,6 @@
 # Plan: finish the MediaFetch 2.1 regression matrix
 
-Status: **R1–R1e complete; NC 36 skipped and 27/27 playlist not proven**
+Status: **R1–R1f complete; NC 36 skipped and 27/27 playlist not proven**
 Approved: 2026-12-03 (Pacific)
 Repo: `/home/john/Documents/GitHub/mediafetch`
 Branch: `feature/v2-profiles`
@@ -59,7 +59,8 @@ R1d additionally verified playlist + both mode, subtitle sidecar output, real bo
 partial salvage and shell-metacharacter injection handling. R1e verified cookies as `--cookies`,
 a real 2-hour download, 26/27 with cookies, live start/cancel, MKV embedded subtitles, the merged
 Language profile and the download-page deduplication; it also fixed salvage rows being marked
-Error.
+Error. R1f added exhaustive profile/template/metadata fuzzing (4,384 deterministic + 2,500
+random cases) to CI and release builds.
 
 Evidence: [`evidence/R1/`](evidence/R1/).
 
@@ -97,7 +98,7 @@ work until the matrix passes.
 
 ## Current coverage vs remaining gaps
 
-Already covered: core PHP/build/l10n tests, six built-in profiles, chapter splitting,
+Already covered: core PHP/build/l10n tests, five built-in profiles, chapter splitting,
 no-chapter fallback, radio URLs, cookies, existing-file input, recent downloads,
 partial-download salvage, and basic Video + audio storage.
 

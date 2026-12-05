@@ -41,7 +41,7 @@ Output summary: "IP probe passed: success/rejected/download-error/missing-file/i
 
 ## Frontend (kubuntu26, Node 22)
 
-- `node tests/l10n.cjs`: PASS - 294 German strings, English source fallback.
+- `node tests/l10n.cjs`: PASS - 293 German strings, English source fallback.
 - `node tests/torrent-search-actions.cjs`: PASS - nested click, magnet submission, clipboard,
   success and failure.
 - `npm run build`: PASS - webpack 5.113.0, 3 warnings (entrypoint size / runtime chunk only).

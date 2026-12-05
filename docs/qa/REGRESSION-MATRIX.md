@@ -1,6 +1,6 @@
 # MediaFetch 2.1 regression matrix — execution checklist
 
-Status: **R1–R1e complete; NC 36 skipped; 27/27 not proven**
+Status: **R1–R1f complete; NC 36 skipped; 27/27 not proven**
 Plan: [`REGRESSION-MATRIX-PLAN.md`](REGRESSION-MATRIX-PLAN.md)
 Repo: `/home/john/Documents/GitHub/mediafetch`
 Branch: `feature/v2-profiles`
@@ -35,8 +35,9 @@ Evidence: [`evidence/R1/`](evidence/R1/).
   profile hide/restore/reorder PASS, and the fixed 10-hour timeout now fails cleanly.
 - Fourth pass: playlist + both mode produced audio+video per item; subtitle sidecar produced (embedded subtitle stream absent); a real YouTube bot check was caught with friendly guidance and 4/27 completed playlist files were salvaged; injection payload tests passed.
 - Fifth pass: cookies applied via `--cookies`; a real 2-hour video completed with 22 chapter MP3s + 2.78 GB MP4 + `.vtt`; a 27-item run reached 26/27 with cookies; live streams start/cancel cleanly; MKV embedded subtitles verified; Language profiles merged and duplicate download-page settings button removed. Fixed salvage rows being marked Error.
-- Cleanup: all R1 and prior test files, qauser, profiles and MediaFetch history cleared;
-  workspace empty.
+- Sixth pass: added exhaustive profile/template/metadata fuzz coverage (4,384 deterministic + 2,500 random cases), wired into CI and release builds; no execution or argv-splitting found.
+- Cleanup: R1 Qa/test files, temporary services and our test history rows were removed. The
+  user's 2-hour files, cookies and Complete history row were intentionally retained.
 
 Remaining gaps: NC 36 skipped; 27/27 completion (best was 26/27 with one unavailable search result). See the per-row statuses.
 
@@ -53,6 +54,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | R1c | 2026-12-03 | 2.1.1 + cancel/timeout fix | NC 35 / PHP 8.4 | Chromium 159 | opencode | PASS | `evidence/R1/additional.txt` | startup cancel, restart, cookies path, profiles |
 | R1d | 2026-12-03 | 2.1.1 + injection test | NC 35 / PHP 8.4 | HTTP | opencode | PARTIAL | `evidence/R1/additional.txt` | playlist/subs/bot-check/salvage; 27-item blocked by bot check |
 | R1e | 2026-12-04 | 2.1.1 + language merge | NC 35 / PHP 8.4 | HTTP/static | opencode | PASS with gaps | `evidence/R1/additional.txt` | cookies, 2h download, 26/27, live, MKV subs, language merge, UI cleanup |
+| R1f | 2026-12-05 | 2.1.1 + fuzz test | NC 35 / PHP 8.4 | PHP/CI | opencode | PASS | `evidence/R1/additional.txt`, `ci.txt` | exhaustive profile fuzz in CI |
 
 ## A. Environment baseline
 
@@ -61,7 +63,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | ENV-01 | Record commit `ebd269e`, branch `feature/v2-profiles`, app version 2.1.1 | P0 | PASS | `evidence/R1/baseline.txt` |
 | ENV-02 | Record NC, PHP, yt-dlp, ffmpeg, aria2, DB and OS versions | P0 | PASS | `evidence/R1/baseline.txt` |
 | ENV-03 | Test instance snapshot created before destructive cases | P0 | PASS | `@pre-nextcloud-test-20261130` |
-| ENV-04 | Test data, history and workspaces cleaned; baseline empty state confirmed | P0 | PASS | files and workspace empty; history rows cleared |
+| ENV-04 | Test data, history and workspaces cleaned; baseline empty state confirmed | P0 | PASS | empty at R1 start; later user 2-hour artifacts retained |
 
 ## B. Automated and CI
 
@@ -73,7 +75,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | AUTO-04 | PHP lint and all `tests/*.php` pass on 8.5 | P0 | PASS | CI job; local Docker 8.5.13 |
 | AUTO-05 | Composer validation and `appinfo/info.xml` schema check pass | P0 | PASS | CI composer validate; info.xml PASS |
 | AUTO-06 | Frontend lint, stylelint and production build pass | P0 | PASS | CI Frontend build; local webpack build |
-| AUTO-07 | `node tests/l10n.cjs` passes | P0 | PASS | 294 German strings |
+| AUTO-07 | `node tests/l10n.cjs` passes | P0 | PASS | 293 German strings |
 | AUTO-08 | `node tests/torrent-search-actions.cjs` passes | P0 | PASS | nested click, magnet, clipboard |
 | AUTO-09 | New deterministic test: both-mode same-folder layout | P0 | PASS | `tests/workspace-layout.php` |
 | AUTO-10 | New deterministic test: both-mode separate Audio/Video layout | P0 | PASS | `tests/workspace-layout.php` |
@@ -194,7 +196,7 @@ Priority: `P0` blocks the PR; `P1` blocks unless explicitly accepted.
 | PERF-05 | Timeout behavior on very long conversion documented | P1 | PASS | fixed 10 h limit; ProcessTimedOutException now returns a clean error |
 | REL-01 | Build archive + checksum produced | P0 | PASS | CI build job; 2.0.5 archive checksum verified |
 | REL-02 | Signature verified | P0 | PASS | 420 file hashes + openssl Verified OK |
-| REL-03 | Test instance cleaned: config, DB, directories | P0 | PASS | files/workspace empty, history cleared |
+| REL-03 | Test instance cleaned: config, DB, directories | P0 | PASS | Qa files/workspace and test rows removed; user 2-hour files/cookies/row retained |
 | REL-04 | Final evidence + known limitations approved by user | P0 | NOT RUN | awaiting user review |
 
 ## Defects
