@@ -84,3 +84,29 @@ is only partially verified. Reorder was not exercised.
 - Timeout (PERF-05): `Ytdl` has a fixed 10-hour limit (`60 * 60 * 10`); a timeout now returns a
   clean "Download timed out after … seconds." error instead of an uncaught exception. The limit
   itself was not exercised.
+
+## Fourth pass: playlists, subtitles, bot check, salvage, injection
+
+- Playlist + both mode (BOTH-11): `ytsearch2:30 second video` with a both/together custom
+  profile produced 4 files in 14 s:
+  `01 - Rainy Day [short 30 sec animation].mp3/.mp4` and
+  `02 - 30 SECOND TIMER.mp3/.mp4`.
+- Subtitles + both mode (BOTH-12): `MMmOLN5zBLY` (TED-Ed bilingual brain) with a both/480p/embed
+  subtitles profile produced 3 files in 34 s: the `.en.vtt` sidecar, `.mp3` and `.mp4`.
+  The MP4 stream check showed video (av1) + audio (opus) only; the embedded subtitle stream was
+  not present, so sidecar subtitles passed and embedded subtitles remain partial.
+- 27-item playlist (PERF-03): `ytsearch27:30 second video` with an audio/playlist profile.
+  Only 4 of 27 completed; yt-dlp then returned the YouTube authentication/bot-check warning and
+  the app salvaged the 4 completed MP3 files instead of losing the whole job. Full 27-item
+  completion was not achieved (external bot check).
+- Partial salvage (NEG-05): the same run demonstrates salvage: 4 completed files imported with a
+  warning, workspace cleaned.
+- Real bot-check failure (SRC-06): the 27-item run returned the friendly message
+  "YouTube requires authentication for this video. Upload a cookies.txt file…" and the task kept
+  the completed files.
+- Cookies flow (SRC-08): path resolution and `--cookies` handling verified; a real authenticated
+  bot-check run was not possible without valid YouTube cookies.
+- Injection fuzzing (SEC-03): extended `tests/download-profiles.php` with shell-metacharacter
+  payloads (`;`, `$()`, backticks, `|`, `&&`) and path-like templates. Metacharacter templates
+  are passed literally as one yt-dlp argument and created no marker files; path-like templates
+  fall back to the default. Test passed on the CT200 app copy.
