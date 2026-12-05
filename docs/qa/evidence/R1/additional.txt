@@ -186,3 +186,19 @@ hours. nginx was restarted and a systemd drop-in
 (`/etc/systemd/system/nginx.service.d/10-network-order.conf`) now orders it after
 network-online/networking and restarts it on failure. Production and test instance both answer
 again, and MediaFetch production remains 2.0.5.
+
+## Most-recent profile default and first-use folder choice
+
+- Download form options order: Music, Movie, Education, Language, Entertainment, then
+  "Advanced (personal yt-dlp settings)".
+- With no stored preference the form selected the newest profile (Entertainment). Stored
+  last-profile preferences are keyed per user in localStorage.
+- Selecting Music for the first time showed the first-use folder panel with Choose folder and
+  Keep default folder. Keep default hid the panel and stored `{"music":true}`; a reload selected
+  Music and did not show the panel again. Selecting an unused Language profile showed the panel.
+- `POST /apps/mediafetch/profiles/target` updated a profile folder (verified /QaProfileTarget,
+  then reset to /Music); invalid target and unknown profile both returned 400.
+- New German strings present (297 total); webpack build and torrent-actions/l10n tests pass.
+- The personal-settings option is now labelled "Advanced (personal yt-dlp settings)" and moved
+  last; it remains the advanced/legacy path for raw personal yt-dlp settings and is no longer
+  the default.
