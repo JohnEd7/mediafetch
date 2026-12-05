@@ -49,9 +49,12 @@ R1c closed the remaining reachable items:
 Remaining, explicitly not claimed as passing:
 
 - Nextcloud 36 is skipped as instructed (no release/image).
-- 27-item playlist (PERF-03), playlist/subtitles both-mode, live source, real bot-check failure,
-  partial-download salvage and exhaustive command-injection fuzzing were not run.
+- 27-item playlist completion (bot check stopped at 4/27), embedded subtitle stream, live source,
+  authenticated cookies flow and exhaustive fuzzing were not fully completed.
 - The fixed 10-hour timeout limit was documented but not reached in a live run.
+
+R1d additionally verified playlist + both mode, subtitle sidecar output, real bot-check guidance,
+partial salvage and shell-metacharacter injection handling.
 
 Evidence: [`evidence/R1/`](evidence/R1/).
 
