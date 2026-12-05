@@ -1,6 +1,6 @@
 # MediaFetch 2.1 regression matrix — execution checklist
 
-Status: **R1 complete; NC 36 unavailable and a small set of external cases not run**
+Status: **R1–R1e complete; NC 36 skipped; 27/27 not proven**
 Plan: [`REGRESSION-MATRIX-PLAN.md`](REGRESSION-MATRIX-PLAN.md)
 Repo: `/home/john/Documents/GitHub/mediafetch`
 Branch: `feature/v2-profiles`

@@ -59,3 +59,11 @@ container:
 - Commit: `test: cover playlist, subtitle, salvage and injection cases` / `docs: record fourth regression pass`
 - Result: success
 - Jobs: Frontend build, PHP 8.2, 8.3, 8.4 and 8.5 checks all success.
+
+## Fifth CI run (language merge / UI cleanup / salvage fix)
+
+- CI run: https://github.com/JohnEd7/mediafetch-ci-verify/actions/runs/47488747939
+- Build run: https://github.com/JohnEd7/mediafetch-ci-verify/actions/runs/47488747863
+- Commit: `feat: merge language profiles and simplify profile settings`
+- Result: CI success (Frontend + PHP 8.2–8.5); release build success, release job skipped on the
+  mirror as expected.
